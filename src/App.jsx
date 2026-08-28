@@ -6,13 +6,7 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 
 import './styles/styles/base.css';
-import './styles/styles/layout.css';
-import './styles/styles/ventas.css';
-import './styles/styles/admin-reportes.css';
-import './styles/styles/media-queries.css';
-import './styles/styles/tablas-modales.css';
 
-// 👇 1. IMPORTACIONES PEREZOSAS (Lazy Loading) para máxima velocidad
 const Bienvenida = lazy(() => import('./pages/Bienvenido'));
 const VentaYape = lazy(() => import('./pages/VentaYape'));
 const VentaTarjeta = lazy(() => import('./pages/VentaTarjeta'));
@@ -24,21 +18,9 @@ const UsuariosTurnos = lazy(() => import('./pages/UsuariosTurnos'));
 const DashboardGraficos = lazy(() => import('./pages/DashboardGraficos'));
 const CierreCaja = lazy(() => import('./pages/CierreCaja'));
 
-// Componente de carga rápida entre transiciones de pantalla
 const LoadingFallback = () => (
-    <div style={{ 
-        position: 'fixed',    // <--- Lo fijamos a la pantalla
-        top: 0, 
-        left: 0,
-        width: '100vw',       // <--- 100% del ancho de la pantalla
-        height: '100vh',      // <--- 100% del alto de la pantalla
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        backgroundColor: '#09090b', // <--- Fondo oscuro para que combine con el diseño moderno
-        zIndex: 9999          // <--- Nos aseguramos que esté por encima de todo
-    }}>
-        <i className="fa-solid fa-circle-notch fa-spin fa-3x" style={{ color: 'var(--color-primario)' }}></i>
+    <div className="fixed inset-0 flex items-center justify-center bg-[#09090b] z-[9999]">
+        <i className="fa-solid fa-circle-notch fa-spin text-5xl text-[var(--color-primario)]"></i>
     </div>
 );
 
@@ -47,7 +29,6 @@ function App() {
 
   return (
     <HashRouter>
-      {/* 👇 2. Envolvemos las rutas en Suspense */}
       <Suspense fallback={<LoadingFallback />}>
           <Routes>
             <Route path="/login" element={!usuario ? <Login /> : <Navigate to="/" />} />

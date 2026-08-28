@@ -1,11 +1,9 @@
 import { createContext, useState } from 'react';
 
-// Esta línea apaga la advertencia roja de Vite para este archivo
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    // Inicializamos el estado leyendo el localStorage directamente (Mejor práctica)
     const [usuario, setUsuario] = useState(() => {
         const sesion = localStorage.getItem('usuarioSesion');
         return sesion ? JSON.parse(sesion) : null;
