@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/fastcashC2-react/sw.js', { scope: '/fastcashC2-react/' })})}
