@@ -132,10 +132,10 @@ const VentaTransferencia = () => {
                 }}
             />
 
-            <section className={`animate-fade-in w-full pb-4 pt-4 transition-opacity duration-500 ${cajaAbierta ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
+            <section className={`animate-fade-in w-full pb-10 lg:pb-12 pt-4 lg:pt-6 transition-opacity duration-500 ${cajaAbierta ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
                 
-                <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-6 max-w-[1100px] mx-auto">
-
+                <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-6 max-w-[1100px] mx-auto mt-4 lg:mt-0">
+                    
                     <div className="bg-[var(--color-header)] p-6 md:p-8 rounded-[2rem] shadow-sm border border-[var(--border-color)] lg:w-[45%] flex flex-col transition-colors duration-300">
                         <h2 className="text-2xl font-black text-emerald-600 mb-6 tracking-tight flex items-center gap-3">
                             <i className="fa-solid fa-building-columns"></i> Venta Transferencia

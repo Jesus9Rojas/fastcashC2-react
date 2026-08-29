@@ -138,7 +138,7 @@ const Login = () => {
                             <div className="h-16 mb-6 relative w-full">
                                 <img 
                                     src={logo} 
-                                    className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-6 h-[140px] w-auto max-w-[320px] object-contain drop-shadow-md z-20" 
+                                    className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-12 h-[140px] w-auto max-w-[320px] object-contain drop-shadow-md z-20" 
                                     alt="Logo Rojas Ya" 
                                 />
                             </div>

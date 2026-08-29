@@ -162,9 +162,9 @@ const VentaTarjeta = () => {
                 }}
             />
 
-            <section className={`animate-fade-in w-full pb-4 pt-4 transition-opacity duration-500 ${cajaAbierta ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
+            <section className={`animate-fade-in w-full pb-10 lg:pb-12 pt-4 lg:pt-6 transition-opacity duration-500 ${cajaAbierta ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
                 
-                <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-6 max-w-[1100px] mx-auto">
+                <div className="relative flex flex-col lg:flex-row gap-6 lg:gap-6 max-w-[1100px] mx-auto mt-4 lg:mt-0">
 
                     <div className="bg-[var(--color-header)] p-6 md:p-8 rounded-[2rem] shadow-sm border border-[var(--border-color)] lg:w-[45%] flex flex-col transition-colors duration-300">
                         <h3 className="text-2xl font-black text-[var(--texto-principal)] mb-6 tracking-tight flex items-center gap-3">
@@ -340,7 +340,7 @@ const VentaTarjeta = () => {
                                                             })}
                                                         </div>
                                                     )}
-
+                                                    
                                                     {isHiddenSelected && !dropdownBancosAbierto && (
                                                         <div className="absolute -top-2 -right-2 w-5 h-5 bg-blue-600 border-2 border-[var(--color-header)] rounded-full flex items-center justify-center shadow-md animate-[popCheck_0.3s_ease-out_forwards] z-20">
                                                             <i className="fa-solid fa-check text-white text-[9px]"></i>
@@ -380,7 +380,7 @@ const VentaTarjeta = () => {
                                     {cargando ? (
                                         <><i className="fa-solid fa-spinner fa-spin text-xl"></i> PROCESANDO...</>
                                     ) : (
-                                        <><i className="fa-regular fa-credit-card text-xl"></i> CONFIRMAR VENTA TARJETA</>
+                                        <><i className="fa-regular fa-credit-card text-xl"></i> CONFIRMAR VENTA</>
                                     )}
                                 </button>
                             </div>
