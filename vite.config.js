@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Un build por cliente:  pnpm run build:c1  (lee .env.c1 -> dist-c1/)
-//                        pnpm run build:c2  (lee .env.c2 -> dist-c2/)
+// Build del cliente 2:  pnpm run build:c2  (lee .env.c2 -> dist-c2/)
+// C1 NO se compila desde este repo: tiene su propio frontend (Jesus9Rojas/fastcashC1-react, rama preparar-servidor).
 // Sin modo de cliente (pnpm run build) todo queda como siempre: .env, dist/ y base /fastcashC2-react/.
 const BASE_POR_DEFECTO = '/fastcashC2-react/';
 

@@ -12,7 +12,8 @@ import tarjetaIcon from '../assets/img/icon/tarjeta-icon.png';
 import transfIcon from '../assets/img/icon/transferencia-movil.png';
 
 // C1 cierra la caja con el saldo real contado (sp_caja_cerrar de 2 parametros);
-// C2 cierra sin saldo. Lo fija el build de cada cliente (VITE_CLIENTE en .env.c1/.env.c2).
+// C2 cierra sin saldo (VITE_CLIENTE=c2 en .env.c2). C1 ya no se compila desde este repo
+// (usa Jesus9Rojas/fastcashC1-react), asi que la rama de C1 queda inactiva aqui.
 const CLIENTE_PIDE_SALDO = String(import.meta.env.VITE_CLIENTE || '').toLowerCase() === 'c1';
 const CLAVES_SALDO_ESPERADO = ['saldoEsperadoEnCaja', 'SaldoEsperadoEnCaja', 'saldoesperadoencaja'];
 

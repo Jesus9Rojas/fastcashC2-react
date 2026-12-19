@@ -7,11 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:c1": "vite build --mode c1",
     "build:c2": "vite build --mode c2",
     "lint": "eslint .",
     "preview": "vite preview",
-    "preview:c1": "vite preview --mode c1",
     "preview:c2": "vite preview --mode c2",
     "predeploy": "pnpm run build",
     "deploy": "gh-pages -d dist"
