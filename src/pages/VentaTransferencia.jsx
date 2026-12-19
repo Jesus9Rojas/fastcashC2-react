@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
+import { esRespuestaError, mensajeDe, mensajeDeError } from '../services/respuestas';
 import { sileo, Toaster } from 'sileo';
 
 const VentaTransferencia = () => {
@@ -86,6 +87,10 @@ const VentaTransferencia = () => {
 
         try {
             const res = await api.post('/ventas/registrar', payload);
+            if (esRespuestaError(res.data)) {
+                sileo.error({ title: 'Error', description: mensajeDe(res.data) || 'Error al registrar' });
+                return;
+            }
             
             sileo.success({ 
                 title: '¡Transferencia Exitosa!', 
@@ -96,7 +101,7 @@ const VentaTransferencia = () => {
             setNumOperacion(''); 
             setTitular('');
         } catch (error) {
-            const msg = error.response?.data?.mensaje || error.response?.data?.error || 'Error al registrar';
+            const msg = mensajeDeError(error, 'Error al registrar');
             sileo.error({ title: 'Error', description: msg });
         } finally {
             setCargando(false);

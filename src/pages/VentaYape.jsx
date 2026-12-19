@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
+import { esRespuestaError, mensajeDe, mensajeDeError } from '../services/respuestas';
 import { sileo, Toaster } from 'sileo';
 
 const MAPA_ICONOS_VENTAS = {
@@ -117,6 +118,10 @@ const VentaYape = () => {
 
         try {
             const res = await api.post('/ventas/registrar', payload);
+            if (esRespuestaError(res.data)) {
+                sileo.error({ title: 'Error', description: mensajeDe(res.data) || 'No se pudo registrar la venta' });
+                return;
+            }
             
             sileo.success({ 
                 title: '¡Venta Exitosa!', 
@@ -127,7 +132,7 @@ const VentaYape = () => {
             setNumOperacion('');
             setComprobante('2');
         } catch (error) {
-            const msg = error.response?.data?.mensaje || error.response?.data?.error || 'No se pudo registrar la venta';
+            const msg = mensajeDeError(error, 'No se pudo registrar la venta');
             sileo.error({ title: 'Error', description: msg });
         } finally {
             setCargando(false);

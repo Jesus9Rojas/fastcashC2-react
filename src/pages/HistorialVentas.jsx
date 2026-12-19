@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
+import { esRespuestaError, mensajeDe, mensajeDeError } from '../services/respuestas';
 import Swal from 'sweetalert2';
 import { sileo, Toaster } from 'sileo';
 
@@ -117,11 +118,18 @@ const HistorialVentas = () => {
                     motivo: "Anulación Manual"
                 };
 
-                await api.post('/ventas/anular', payload);
-                sileo.success({ title: 'Venta Anulada', description: 'La venta se anuló correctamente' });
+                const res = await api.post('/ventas/anular', payload);
+                // La funcion de BD responde HTTP 200 tambien cuando no puede anular
+                // (ya anulada, inexistente...): {"status":"ERROR","mensaje":"..."}
+                if (esRespuestaError(res.data)) {
+                    sileo.error({ title: 'No se pudo anular', description: mensajeDe(res.data) || 'Error al anular la venta' });
+                    cargarHistorial();
+                    return;
+                }
+                sileo.success({ title: 'Venta Anulada', description: mensajeDe(res.data) || 'La venta se anuló correctamente' });
                 cargarHistorial();
             } catch (error) {
-                const msg = error.response?.data?.mensaje || error.response?.data?.error || "Error al anular la venta";
+                const msg = mensajeDeError(error, "Error al anular la venta");
                 sileo.error({ title: 'Error', description: msg });
             }
         }
