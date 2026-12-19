@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Builds y entornos por cliente (los .example si se versionan)
+dist-*
+.env.*
+!.env.*.example
