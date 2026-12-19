@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import ContadorAnimado from '../components/ContadorAnimado';
 import api from '../services/api';
+import { esRespuestaError, mensajeDe, mensajeDeError } from '../services/respuestas';
 import Swal from 'sweetalert2';
 import html2pdf from 'html2pdf.js';
 import logoTicket from '../assets/img/img/logorojasya2.png';
@@ -10,13 +11,18 @@ import yapeIcon from '../assets/img/icon/codigo-qr-icon.png';
 import tarjetaIcon from '../assets/img/icon/tarjeta-icon.png';  
 import transfIcon from '../assets/img/icon/transferencia-movil.png';
 
+// C1 cierra la caja con el saldo real contado (sp_caja_cerrar de 2 parametros);
+// C2 cierra sin saldo. Lo fija el build de cada cliente (VITE_CLIENTE en .env.c1/.env.c2).
+const CLIENTE_PIDE_SALDO = String(import.meta.env.VITE_CLIENTE || '').toLowerCase() === 'c1';
+const CLAVES_SALDO_ESPERADO = ['saldoEsperadoEnCaja', 'SaldoEsperadoEnCaja', 'saldoesperadoencaja'];
+
 const CierreCaja = () => {
     const { usuario, logout, cajaAbierta, setCajaAbierta } = useContext(AuthContext);
     const navigate = useNavigate();
     const ticketRef = useRef(null);
 
     const [resumen, setResumen] = useState({
-        yape: 0, tarjeta: 0, transferencia: 0, anulado: 0, total: 0, saldoEsperado: 0
+        yape: 0, tarjeta: 0, transferencia: 0, anulado: 0, total: 0, saldoEsperado: 0, saldoEsperadoInformado: false
     });
     const [detalles, setDetalles] = useState([]);
     const [mostrarDetallesTicket, setMostrarDetallesTicket] = useState(false);
@@ -44,7 +50,9 @@ const CierreCaja = () => {
                         transferencia: parseFloat(d.ventasTransferencia || d.VentasTransferencia || d.ventastransferencia || 0),
                         anulado: parseFloat(d.totalAnulado || d.TotalAnulado || d.totalanulado || 0),
                         total: parseFloat(d.totalVendido || d.TotalVendido || d.totalvendido || 0),
-                        saldoEsperado: parseFloat(d.saldoEsperadoEnCaja || d.SaldoEsperadoEnCaja || d.saldoesperadoencaja || 0)
+                        saldoEsperado: parseFloat(d.saldoEsperadoEnCaja || d.SaldoEsperadoEnCaja || d.saldoesperadoencaja || 0),
+                        // La funcion real de cierre actual no devuelve este dato: entonces no se puede enviar 0 como saldo real.
+                        saldoEsperadoInformado: CLAVES_SALDO_ESPERADO.some((k) => d?.[k] !== undefined && d?.[k] !== null && d?.[k] !== '')
                     });
                 }
             } catch (error) {
@@ -58,6 +66,28 @@ const CierreCaja = () => {
         cargarDatos();
         return () => { isMounted = false; };
     }, [cajaAbierta, usuario]);
+
+    // Devuelve el saldo contado (numero >= 0) o null si el cajero cancela.
+    const pedirSaldoContado = async () => {
+        const { value, isConfirmed } = await Swal.fire({
+            title: 'Saldo real en caja',
+            text: 'Cuenta el efectivo de la caja y escribe el total (S/).',
+            input: 'number',
+            inputAttributes: { min: '0', step: '0.01', inputmode: 'decimal', 'aria-label': 'Saldo real contado en caja' },
+            inputPlaceholder: '0.00',
+            showCancelButton: true,
+            confirmButtonText: 'Cerrar caja con este saldo',
+            cancelButtonText: 'Cancelar',
+            inputValidator: (v) => {
+                const n = parseFloat(String(v).replace(',', '.'));
+                if (String(v).trim() === '' || Number.isNaN(n)) return 'Escribe el saldo contado';
+                if (n < 0) return 'El saldo no puede ser negativo';
+                return undefined;
+            }
+        });
+        if (!isConfirmed) return null;
+        return Math.round(parseFloat(String(value).replace(',', '.')) * 100) / 100;
+    };
 
     const imprimirTicketNativo = () => {
         const contenido = ticketRef.current.innerHTML;
@@ -182,6 +212,14 @@ const CierreCaja = () => {
 
         if (!confirmacion.isConfirmed) return;
 
+        // C1: si el backend no informa el saldo esperado, el cajero escribe el efectivo que conto.
+        let saldoFinalReal = resumen.saldoEsperado;
+        if (CLIENTE_PIDE_SALDO && !resumen.saldoEsperadoInformado) {
+            const saldo = await pedirSaldoContado();
+            if (saldo === null) return;
+            saldoFinalReal = saldo;
+        }
+
         setProcesandoCierre(tipo);
 
         try {
@@ -194,12 +232,18 @@ const CierreCaja = () => {
             }
             setMostrarDetallesTicket(esDetallado);
 
-            await api.post('/caja/cerrar', {
+            const resCierre = await api.post('/caja/cerrar', {
                 usuarioID: parseInt(uid),
                 usuarioId: parseInt(uid),
-                saldoFinalReal: resumen.saldoEsperado,
-                saldofinalreal: resumen.saldoEsperado
+                saldoFinalReal: saldoFinalReal,
+                saldofinalreal: saldoFinalReal
             });
+            if (esRespuestaError(resCierre.data)) {
+                // No se cerro: no se imprime ni se cierra la sesion.
+                const errorCierre = new Error('Cierre rechazado por el backend');
+                errorCierre.response = { data: { mensaje: mensajeDe(resCierre.data) || 'Error al cerrar la caja' } };
+                throw errorCierre;
+            }
 
             await new Promise(resolve => setTimeout(resolve, 100));
 
@@ -246,7 +290,7 @@ const CierreCaja = () => {
 
         } catch (error) {
             console.error(error);
-            const msg = error.response?.data?.mensaje || error.response?.data?.error || "Error al cerrar la caja";
+            const msg = mensajeDeError(error, "Error al cerrar la caja");
             
             Swal.fire({
                 html: `
