@@ -1,0 +1,1 @@
+var e=(e,...t)=>{if(!(!e||typeof e!=`object`))for(let n of t){let t=e[n];if(t!=null&&String(t).trim()!==``)return t}},t=t=>typeof t==`string`&&t.trim()!==``?t:e(t,`Mensaje`,`mensaje`,`error`,`Error`,`message`),n=t=>String(e(t,`status`,`Status`)??``).trim().toUpperCase()===`ERROR`,r=(e,n)=>t(e?.response?.data)||n;export{t as n,r,n as t};
